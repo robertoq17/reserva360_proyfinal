@@ -121,4 +121,4 @@ La suite también define perfiles `load`, `stress` y `spike` de consultas read-o
 
 ## CI/CD
 
-GitHub Actions ejecuta instalación reproducible, validación de sintaxis, pruebas de integración, contratos, UI/E2E y el smoke k6 en PRs hacia `main` y pushes a `main`. El flujo, sus gates, artefactos y los pasos sin implementación actual (build y pruebas unitarias) están documentados en [qa-deliverables/06-cicd/ci-pipeline.md](qa-deliverables/06-cicd/ci-pipeline.md). El workflow no hace despliegues y no requiere secrets ni variables del repositorio.
+GitHub Actions ejecuta jobs separados para instalación/validación, API, UI/E2E y smoke k6 en PRs hacia `main` y pushes a `main`. Tras superar todos los gates, el job final solicita el despliegue a Render sólo en pushes a `main`; requiere configurar el secret `RENDER_DEPLOY_HOOK`. El flujo, sus artefactos y las limitaciones de build/pruebas unitarias están documentados en [qa-deliverables/06-cicd/ci-pipeline.md](qa-deliverables/06-cicd/ci-pipeline.md).

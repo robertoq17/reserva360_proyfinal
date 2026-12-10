@@ -112,8 +112,8 @@ Los artefactos de integración ya están implementados; los demás destinos son 
 |---|---|---|---|---|
 | REQ-01 | R-01..R-08 | Estrategia/todos | `qa-deliverables/01-strategy/test-strategy.md` | Alcance, ≥5 riesgos con probabilidad/impacto/mitigación/prioridad, herramientas, ambientes, criterios, gates y métricas. |
 | REQ-02 | R-01, R-02, R-03 | Integración | [booking-inventory.integration.test.js](../02-integration/tests/booking-inventory.integration.test.js), [integration-test-plan.md](../02-integration/integration-test-plan.md) | Cinco casos exigidos implementados; dos ejecuciones observadas con 5/5 PASS; concurrencia adicional recomendada aún no cubierta. |
-| REQ-03 | R-04 | Contrato | `qa-deliverables/03-contract/pacts/`, `tests/booking-inventory.pact.test.js`, `.github/workflows/contract-tests.yml` | Pact V3: consumer request, seis interacciones verificadas contra proveedor real, mismatch negativo detectado y gate dedicado. |
-| REQ-04 | R-05, R-08 | UI/E2E | [reserva360.e2e.spec.js](../04-ui-e2e/tests/reserva360.e2e.spec.js), [ui-e2e-plan.md](../04-ui-e2e/ui-e2e-plan.md) | Cinco journeys PASS local con assertions verificables, procesos/datos aislados y trace/screenshot ante fallo; pendiente integrar a CI. |
+| REQ-03 | R-04 | Contrato | `qa-deliverables/03-contract/pacts/`, `tests/booking-inventory.pact.test.js`, `.github/workflows/quality-pipeline.yml` | Pact V3: consumer request, seis interacciones verificadas contra proveedor real, mismatch negativo detectado; gate en el job `api-tests`. |
+| REQ-04 | R-05, R-08 | UI/E2E | [reserva360.e2e.spec.js](../04-ui-e2e/tests/reserva360.e2e.spec.js), [ui-e2e-plan.md](../04-ui-e2e/ui-e2e-plan.md) | Cinco journeys PASS local con assertions verificables, procesos/datos aislados y trace/screenshot ante fallo; job `ui-test` configurado. |
 | REQ-05 | R-01, R-03, R-07 | Rendimiento | [reserva360.js](../05-performance/reserva360.js), [performance-plan.md](../05-performance/performance-plan.md) | Cuatro perfiles configurados; smoke con resultados/summary real. Los demás perfiles NOT RUN; carga de reservas exitosas requiere fixture de datos autorizada. |
 | REQ-06 | R-04, R-06, R-07 | CI/CD | `.github/workflows/` | Workflow para PR a `main` y push a `main`; gates sobre comandos reales y smoke k6; artifacts de reportes. |
 | REQ-07 | R-06, R-08 | Documentación/entrega | `README.md`, `qa-deliverables/FINAL-REPORT.md`, presentación/demostración | Comandos reproducibles, evidence logs/reportes y estados veraces; no atribuir resultados no ejecutados. |
@@ -157,11 +157,12 @@ Clasificación propuesta para triage; la prioridad del defecto la acuerdan QA y 
 
 1. Trigger en pull request dirigido a `main` y en push/integración a `main`.
 2. Checkout, setup de Node 20 o superior y `npm ci` cuando el lockfile esté versionado.
-3. Validación/build solo con comandos que existan y tengan propósito definido. Actualmente no hay script build o test.
-4. Ejecutar integración, contratos y UI con los comandos reales creados por sus responsables. Ya existe un workflow dedicado a contratos; falta el workflow completo que reúna todos los niveles.
-5. Levantar stack controlado y ejecutar smoke k6 con thresholds en PR.
-6. Fallar el job ante cualquier suite obligatoria fallida, assertion rota o threshold smoke incumplido.
+3. Validar sintaxis JavaScript en el job `build`; no existe un script de compilación o de pruebas unitarias en `package.json`.
+4. Ejecutar integración y contratos en `api-tests`, y UI en `ui-test`, con los comandos reales del proyecto.
+5. Levantar stack controlado y ejecutar smoke k6 con thresholds en el job `performance-smoke`.
+6. Fallar los gates ante cualquier suite obligatoria fallida, assertion rota o threshold smoke incumplido.
 7. Publicar logs/reportes/artifacts aun cuando un job falle, para diagnóstico.
+8. Solicitar despliegue a Render al final, sólo en push a `main` después de pasar todos los jobs, mediante el secret `RENDER_DEPLOY_HOOK`.
 8. Ejecutar load en main o programado y stress/spike/soak bajo demanda únicamente en entorno local de capacidad acordada. El despliegue es opcional, fuera del alcance inicial y requiere aprobación.
 
 La estrategia no propone un nombre de script npm que todavía no existe ni afirma que haya un pipeline previo.
@@ -198,4 +199,4 @@ No se fijan objetivos numéricos de cobertura de líneas o pass rate global dist
 
 ## Estado actual
 
-Las suites de integración (5/5), contratos Pact (3 tests, seis interacciones de proveedor) y UI/E2E (5/5) pasaron localmente; evidencias: [integration-test-plan.md](../02-integration/integration-test-plan.md), [contract-map.md](../03-contract/contract-map.md) y [ui-e2e-plan.md](../04-ui-e2e/ui-e2e-plan.md). El smoke k6 local pasó con 0% de errores y 100% de checks; el flujo de reserva sólo tiene dos muestras. Los perfiles load/stress/spike quedan NOT RUN; resultados en [performance-plan.md](../05-performance/performance-plan.md). El workflow de contratos no se ha ejecutado en GitHub; el pipeline QA completo sigue pendiente.
+Las suites de integración (5/5), contratos Pact (3 tests, seis interacciones de proveedor) y UI/E2E (5/5) pasaron localmente; evidencias: [integration-test-plan.md](../02-integration/integration-test-plan.md), [contract-map.md](../03-contract/contract-map.md) y [ui-e2e-plan.md](../04-ui-e2e/ui-e2e-plan.md). El smoke k6 local pasó con 0% de errores y 100% de checks; el flujo de reserva sólo tiene dos muestras. Los perfiles load/stress/spike quedan NOT RUN; resultados en [performance-plan.md](../05-performance/performance-plan.md). El workflow completo está implementado y validado localmente; no se ha observado una ejecución remota de GitHub Actions ni se ha invocado el webhook de Render desde esta sesión.

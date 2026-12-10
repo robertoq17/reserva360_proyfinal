@@ -65,9 +65,9 @@ Pact usa un mock server local para el consumidor y procesos locales de Inventory
 
 ## CI/CD
 
-`.github/workflows/contract-tests.yml` se ejecuta en PR hacia `main` y push a `main`, instala con Node 20 y `npm ci`, corre `npm run test:contract` y sube la salida junto con los pact files generados como artifacts, aun si falla la suite.
+`.github/workflows/quality-pipeline.yml` ejecuta la suite Pact en el job `api-tests` junto con integración. Sube la salida y los pact files generados como artifacts, aun si falla una suite.
 
-El workflow dedicado verifica contratos; no se presenta como el pipeline QA completo. La integración con UI y smoke k6 quedará pendiente hasta que esas suites existan.
+El workflow también separa validación, UI/E2E y smoke k6 en jobs propios; su job final solicita el deploy a Render sólo tras superar todos los gates en push a `main`.
 
 ## Evidencia observada
 

@@ -2,19 +2,19 @@
 
 ## Ejecución y quality gates
 
-`.github/workflows/quality-pipeline.yml` se ejecuta en cada pull request dirigido a `main` y en cada push a `main`. Usa Node.js 20, `npm ci` con el `package-lock.json` del repositorio y ejecuta los controles secuencialmente en un runner Ubuntu aislado:
+`.github/workflows/quality-pipeline.yml` se ejecuta en cada pull request dirigido a `main` y en cada push a `main`. Usa Node.js 20, `npm ci` con el `package-lock.json` del repositorio y separa los controles en jobs de Ubuntu:
 
-1. Validación sintáctica del JavaScript de la aplicación y las suites.
-2. `npm run test:integration`.
-3. `npm run test:contract`.
-4. Instalación de Chromium y `npm run test:e2e -- --reporter=html,list`.
-5. Inicio del stack local, espera de `GET /api/health` y `npm run test:performance`.
+1. `build`: instalación y validación sintáctica del JavaScript.
+2. `api-tests`: `npm run test:integration` y `npm run test:contract`.
+3. `ui-test`: instalación de Chromium y `npm run test:e2e -- --reporter=html,list`.
+4. `performance-smoke`: inicio del stack local, espera de `GET /api/health` y `npm run test:performance`.
+5. `deploy`: último job; solicita despliegue a Render sólo en push a `main` y si build, API, UI y smoke finalizaron correctamente.
 
-El pipeline falla ante un error de instalación, sintaxis, pruebas, readiness o ante un threshold incumplido por el perfil k6 `smoke`. El smoke dura un minuto y ejerce sólo el stack loopback efímero del job; las dos reservas de prueba modifican datos en memoria, que se descartan con el runner. No ejecuta perfiles `load`, `stress` ni `spike`.
+Los jobs de tests esperan al job `build` y se ejecutan en paralelo después de él. El pipeline falla ante un error de instalación, sintaxis, pruebas, readiness o ante un threshold incumplido por el perfil k6 `smoke`. El smoke dura un minuto y ejerce sólo el stack loopback efímero del job; las dos reservas de prueba modifican datos en memoria, que se descartan con el runner. No ejecuta perfiles `load`, `stress` ni `spike`.
 
 ## Build y pruebas unitarias
 
-`package.json` no define un script `build`, el proyecto Node.js no tiene un paso de compilación y no hay suite unitaria declarada. Por eso el workflow valida sintaxis JavaScript como comprobación estática, sin inventar scripts ni presentar la integración como prueba unitaria. Cuando se agreguen un build real o pruebas unitarias, se deben conectar usando sus comandos implementados.
+`package.json` no define un script `build`, el proyecto Node.js no tiene un paso de compilación y no hay suite unitaria declarada. Por eso el job `build` valida sintaxis JavaScript como comprobación estática y no se agrega un job `unit-test` vacío ni se presenta la integración como prueba unitaria. Cuando se agreguen pruebas unitarias o un build real, deben ejecutarse en sus propios jobs usando comandos implementados.
 
 ## Resultados y artefactos
 
@@ -26,12 +26,13 @@ El workflow publica el log de integración, el log Pact y, cuando se generan, el
 - En el entorno local Node.js v26.13.1: integración 5/5, contrato 3/3, UI/E2E 5/5 y smoke k6 aprobado. El smoke completó 126/126 requests sin fallos, 252/252 checks y todos los thresholds.
 - No se ha observado una ejecución remota de GitHub Actions. El workflow configura Node.js 20, pero la ejecución local de las suites se hizo con Node.js 26.
 - No se ejecutan pruebas unitarias ni un build inexistentes; ver la sección anterior.
+- El job Render sólo se activa en push a `main` después de que todos los jobs requeridos pasen. El secret `RENDER_DEPLOY_HOOK` se debe configurar en **Settings → Secrets and variables → Actions**; no se guarda su valor en el repositorio ni se muestra el cuerpo/respuesta del webhook en logs.
 
 ## Requisitos de configuración
 
-- Secrets: ninguno.
+- Secrets: `RENDER_DEPLOY_HOOK` (URL privada del deploy hook de Render).
 - Variables de repositorio: ninguna.
-- Despliegue: no configurado.
+- Environment de GitHub: ninguno requerido/configurado por el workflow.
 - Permisos del workflow: sólo `contents: read`.
 
 ## Ejecución local equivalente
@@ -46,7 +47,7 @@ npx playwright install chromium
 npm run test:e2e -- --reporter=html,list
 ```
 
-Para validar sintaxis, ejecutar el paso `Validate JavaScript syntax` del workflow. Para el smoke de rendimiento, k6 debe estar instalado; en una terminal:
+Para validar sintaxis, ejecutar el paso `Validate JavaScript syntax` del job `build`. Para el smoke de rendimiento, k6 debe estar instalado; en una terminal:
 
 ```bash
 npm start
@@ -59,3 +60,5 @@ npm run test:performance
 ```
 
 El smoke reserva R101 y R102 en memoria. Reiniciar `npm start` antes de repetirlo. La ejecución local de CI no publica artefactos; éstos se descargan desde la sección **Artifacts** de una ejecución de GitHub Actions.
+
+El deploy no se ejecuta localmente. En GitHub, sólo un push a `main` que supere los gates solicitará el despliegue a Render mediante `RENDER_DEPLOY_HOOK`.

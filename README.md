@@ -96,7 +96,7 @@ Ejecutar los contratos de Booking API e Inventory API con:
 npm run test:contract
 ```
 
-Los contratos Pact generados se encuentran en `qa-deliverables/03-contract/pacts/`. Las pruebas verifican requests del consumidor, responses del proveedor real, códigos HTTP y tipos de campos. El mismo comando se ejecuta en el workflow dedicado `.github/workflows/contract-tests.yml`.
+Los contratos Pact generados se encuentran en `qa-deliverables/03-contract/pacts/`. Las pruebas verifican requests del consumidor, responses del proveedor real, códigos HTTP y tipos de campos. El mismo comando se ejecuta en el workflow `.github/workflows/quality-pipeline.yml`.
 
 ## Pruebas UI/E2E
 
@@ -118,3 +118,7 @@ npm run test:performance
 ```
 
 La suite también define perfiles `load`, `stress` y `spike` de consultas read-only. Comandos, thresholds, resultados y limitaciones de datos están en `qa-deliverables/05-performance/performance-plan.md`. El smoke crea dos reservas y requiere reiniciar el stack antes de repetirlo. Ejecutar stress/spike sólo contra localhost o un entorno de prueba autorizado.
+
+## CI/CD
+
+GitHub Actions ejecuta instalación reproducible, validación de sintaxis, pruebas de integración, contratos, UI/E2E y el smoke k6 en PRs hacia `main` y pushes a `main`. El flujo, sus gates, artefactos y los pasos sin implementación actual (build y pruebas unitarias) están documentados en [qa-deliverables/06-cicd/ci-pipeline.md](qa-deliverables/06-cicd/ci-pipeline.md). El workflow no hace despliegues y no requiere secrets ni variables del repositorio.

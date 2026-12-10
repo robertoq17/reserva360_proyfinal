@@ -117,7 +117,10 @@ jobs:
 
   performance-smoke:
     name: Performance smoke test
-    needs: build
+    needs:
+      - build
+      - api-tests
+      - ui-test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -10,7 +10,7 @@
 4. `performance-smoke`: inicio del stack local, espera de `GET /api/health` y `npm run test:performance`.
 5. `deploy`: último job; solicita despliegue a Render sólo en push a `main` y si build, API, UI y smoke finalizaron correctamente.
 
-Los jobs de tests esperan al job `build` y se ejecutan en paralelo después de él. El pipeline falla ante un error de instalación, sintaxis, pruebas, readiness o ante un threshold incumplido por el perfil k6 `smoke`. El smoke dura un minuto y ejerce sólo el stack loopback efímero del job; las dos reservas de prueba modifican datos en memoria, que se descartan con el runner. No ejecuta perfiles `load`, `stress` ni `spike`.
+Los jobs `api-tests` y `ui-test` esperan al job `build` y se ejecutan en paralelo. `performance-smoke` comienza sólo después de que build, API y UI hayan pasado. El pipeline falla ante un error de instalación, sintaxis, pruebas, readiness o ante un threshold incumplido por el perfil k6 `smoke`. El smoke dura un minuto y ejerce sólo el stack loopback efímero del job; las dos reservas de prueba modifican datos en memoria, que se descartan con el runner. No ejecuta perfiles `load`, `stress` ni `spike`.
 
 ## Build y pruebas unitarias
 

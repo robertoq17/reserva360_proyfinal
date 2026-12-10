@@ -1,0 +1,258 @@
+{
+  "consumer": {
+    "name": "Booking API"
+  },
+  "interactions": [
+    {
+      "description": "a request for availability of R101",
+      "providerStates": [
+        {
+          "name": "R101 is available"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/rooms/R101/availability"
+      },
+      "response": {
+        "body": {
+          "available": true,
+          "checkedAt": "2026-01-01T00:00:00.000Z",
+          "roomId": "R101"
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.available": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.checkedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    },
+    {
+      "description": "a request to reserve R101",
+      "providerStates": [
+        {
+          "name": "R101 reservation is accepted"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/rooms/R101/reserve"
+      },
+      "response": {
+        "body": {
+          "reserved": true,
+          "roomId": "R101",
+          "status": "HELD"
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.reserved": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    },
+    {
+      "description": "GET for R404 returns ROOM_NOT_FOUND",
+      "providerStates": [
+        {
+          "name": "R404 does not exist"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/rooms/R404/availability"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "ROOM_NOT_FOUND",
+            "message": "Habitación no encontrada"
+          }
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.error.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      }
+    },
+    {
+      "description": "a request for availability of R103",
+      "providerStates": [
+        {
+          "name": "R103 is unavailable"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/rooms/R103/availability"
+      },
+      "response": {
+        "body": {
+          "available": false,
+          "checkedAt": "2026-01-01T00:00:00.000Z",
+          "roomId": "R103"
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.available": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.checkedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    },
+    {
+      "description": "a request for availability of R102",
+      "providerStates": [
+        {
+          "name": "R102 is available"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/rooms/R102/availability"
+      },
+      "response": {
+        "body": {
+          "available": true,
+          "checkedAt": "2026-01-01T00:00:00.000Z",
+          "roomId": "R102"
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.available": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.checkedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    },
+    {
+      "description": "POST for R102 returns ROOM_UNAVAILABLE",
+      "providerStates": [
+        {
+          "name": "R102 is already reserved"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/rooms/R102/reserve"
+      },
+      "response": {
+        "body": {
+          "error": {
+            "code": "ROOM_UNAVAILABLE",
+            "message": "La habitación no está disponible"
+          }
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.error.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      }
+    }
+  ],
+  "metadata": {
+    "pact-js": {
+      "version": "16.5.0"
+    },
+    "pactRust": {
+      "ffi": "0.5.4",
+      "models": "1.3.11"
+    },
+    "pactSpecification": {
+      "version": "3.0.0"
+    }
+  },
+  "provider": {
+    "name": "Inventory API"
+  }
+}

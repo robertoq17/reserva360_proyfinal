@@ -12,7 +12,8 @@
     "test:integration": "node --test qa-deliverables/02-integration/tests/booking-inventory.integration.test.js",
     "test:contract": "node --test qa-deliverables/03-contract/tests/booking-inventory.pact.test.js",
     "test:e2e": "playwright test",
-    "test:performance": "k6 run --env TEST_PROFILE=smoke --summary-export=qa-deliverables/05-performance/smoke-summary.json qa-deliverables/05-performance/reserva360.js"
+    "test:performance": "k6 run --env TEST_PROFILE=smoke --summary-export=qa-deliverables/05-performance/smoke-summary.json qa-deliverables/05-performance/reserva360.js",
+    "test:performance:ci": "k6 run --env TEST_PROFILE=ci-smoke --summary-export=qa-deliverables/05-performance/smoke-summary.json qa-deliverables/05-performance/reserva360.js"
   },
   "engines": {
     "node": ">=20"

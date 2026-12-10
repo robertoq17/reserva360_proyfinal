@@ -143,17 +143,27 @@ jobs:
         run: |
           set -euo pipefail
           app_log="$RUNNER_TEMP/reserva360-app.log"
-          npm start >"$app_log" 2>&1 &
+          node src/dev.js >"$app_log" 2>&1 &
           app_pid=$!
 
           cleanup() {
             kill -INT "$app_pid" 2>/dev/null || true
+            for attempt in $(seq 1 10); do
+              if ! kill -0 "$app_pid" 2>/dev/null; then
+                wait "$app_pid" 2>/dev/null || true
+                return
+              fi
+              sleep 1
+            done
+            kill -TERM "$app_pid" 2>/dev/null || true
+            sleep 1
+            kill -KILL "$app_pid" 2>/dev/null || true
             wait "$app_pid" 2>/dev/null || true
           }
           trap cleanup EXIT
 
           ready=0
-          for attempt in $(seq 1 60); do
+          for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:3000/api/health >/dev/null; then
               ready=1
               break
@@ -163,11 +173,11 @@ jobs:
 
           if [ "$ready" -ne 1 ]; then
             cat "$app_log"
-            echo "Reserva360 did not become ready within 60 seconds."
+            echo "Reserva360 did not become ready within 30 seconds."
             exit 1
           fi
 
-          npm run test:performance
+          npm run test:performance:ci
 
       - name: Upload performance smoke evidence
         if: always()

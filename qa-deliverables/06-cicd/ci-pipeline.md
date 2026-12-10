@@ -7,10 +7,10 @@
 1. `build`: instalación y validación sintáctica del JavaScript.
 2. `api-tests`: `npm run test:integration` y `npm run test:contract`.
 3. `ui-test`: instalación de Chromium y `npm run test:e2e -- --reporter=html,list`.
-4. `performance-smoke`: inicio del stack local, espera de `GET /api/health` y `npm run test:performance`.
+4. `performance-smoke`: inicio del stack local, espera de `GET /api/health` y `npm run test:performance:ci` (perfil de 15 segundos).
 5. `deploy`: último job; solicita despliegue a Render sólo en push a `main` y si build, API, UI y smoke finalizaron correctamente.
 
-Los jobs `api-tests` y `ui-test` esperan al job `build` y se ejecutan en paralelo. `performance-smoke` comienza sólo después de que build, API y UI hayan pasado. El pipeline falla ante un error de instalación, sintaxis, pruebas, readiness o ante un threshold incumplido por el perfil k6 `smoke`. El smoke dura un minuto y ejerce sólo el stack loopback efímero del job; las dos reservas de prueba modifican datos en memoria, que se descartan con el runner. No ejecuta perfiles `load`, `stress` ni `spike`.
+Los jobs `api-tests` y `ui-test` esperan al job `build` y se ejecutan en paralelo. `performance-smoke` comienza sólo después de que build, API y UI hayan pasado. El pipeline falla ante un error de instalación, sintaxis, pruebas, readiness o ante un threshold incumplido por el perfil k6 `ci-smoke`. El perfil de CI dura 15 segundos, usa 1 VU y conserva los mismos checks y thresholds del smoke local; sus dos reservas mutan sólo el stack loopback efímero del job y se descartan con el runner. La limpieza del stack tiene un límite de espera antes de forzar la terminación. CI no ejecuta perfiles `load`, `stress` ni `spike`.
 
 ## Build y pruebas unitarias
 
@@ -24,6 +24,7 @@ El workflow publica el log de integración, el log Pact y, cuando se generan, el
 
 - El YAML del workflow se parseó correctamente; la validación de whitespace de Git no reportó errores.
 - En el entorno local Node.js v26.13.1: integración 5/5, contrato 3/3, UI/E2E 5/5 y smoke k6 aprobado. El smoke completó 126/126 requests sin fallos, 252/252 checks y todos los thresholds.
+- `npm run test:performance:ci` también pasó localmente en 15 s: 36/36 requests, 72/72 checks, 2/2 reservas y todos los thresholds. No se ha observado una ejecución remota del workflow.
 - No se ha observado una ejecución remota de GitHub Actions. El workflow configura Node.js 20, pero la ejecución local de las suites se hizo con Node.js 26.
 - No se ejecutan pruebas unitarias ni un build inexistentes; ver la sección anterior.
 - El job Render sólo se activa en push a `main` después de que todos los jobs requeridos pasen. El secret `RENDER_DEPLOY_HOOK` se debe configurar en **Settings → Secrets and variables → Actions**; no se guarda su valor en el repositorio ni se muestra el cuerpo/respuesta del webhook en logs.

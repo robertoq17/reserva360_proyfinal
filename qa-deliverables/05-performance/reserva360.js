@@ -46,6 +46,22 @@ const workloads = {
       booking_flow_duration: ["p(90)<1000", "p(95)<1500"]
     }
   },
+  "ci-smoke": {
+    scenarios: {
+      smoke: {
+        executor: "constant-vus",
+        exec: "smokeWorkload",
+        vus: 1,
+        duration: "15s",
+        gracefulStop: "5s"
+      }
+    },
+    thresholds: {
+      ...readThresholds,
+      booking_flow_success: ["rate>0.99"],
+      booking_flow_duration: ["p(90)<1000", "p(95)<1500"]
+    }
+  },
   load: {
     scenarios: {
       read_workload: {
@@ -102,7 +118,7 @@ const workloads = {
 };
 
 if (!Object.prototype.hasOwnProperty.call(workloads, profileName)) {
-  throw new Error(`Unknown TEST_PROFILE "${profileName}". Choose smoke, load, stress, or spike.`);
+  throw new Error(`Unknown TEST_PROFILE "${profileName}". Choose smoke, ci-smoke, load, stress, or spike.`);
 }
 
 export const options = {

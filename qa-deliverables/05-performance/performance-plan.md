@@ -17,11 +17,14 @@ El script no inventa endpoints ni hace carga contra servicios externos. La URL p
 | Perfil | Virtual users y etapas | Duración | Trabajo |
 |---|---|---|---|
 | `smoke` | 1 VU constante por 1 min; su primera iteración hace dos reservas secuenciales sobre R101/R102 y consulta el listado/disponibilidad. | 1 min | Verifica endpoints de lectura y flujo completo de reserva en un stack recién iniciado. |
+| `ci-smoke` | 1 VU constante por 15 s; mismas acciones y thresholds que `smoke`. | 15 s | Gate rápido de CI; confirma reservas funcionales y consultas con el stack local efímero. |
 | `load` | 1→5 VUs en 1 min; 5→20 en 1 min; 20 VUs por 5 min; ramp-down a 0 en 1 min. | 8 min | Sólo consultas repetibles, con 1 s de pausa entre iteraciones. |
 | `stress` | 1→20 en 1 min; 20→40 en 2 min; 40→60 en 3 min; 60 VUs por 2 min; ramp-down a 0 en 1 min. | 9 min | Lecturas únicamente. Perfil de laboratorio alto, ejecutar bajo demanda en máquina local controlada. |
 | `spike` | 1 VU por 10 s; salto a 40 en 10 s; 40 VUs por 3 min; descenso a 1 y luego 0 en etapas de 10 s. | 3 min 40 s | Lecturas únicamente para observar reacción y recuperación del Gateway/API. |
 
 `load`, `stress` y `spike` no crean reservas ni contaminan datos. Las solicitudes mutativas exitosas quedan limitadas al smoke: Inventory sólo inicia con dos habitaciones disponibles y no tiene reset/seed API. Por ello, no se presenta el p95 de dos reservas del smoke como una medición estadística de reservas bajo carga. Un perfil de carga de reservas exitosas requiere una decisión de producto/QA y datos sintéticos aislados autorizados; no se modificó la aplicación para añadir un reset.
+
+GitHub Actions ejecuta `npm run test:performance:ci` con el perfil `ci-smoke`; las ejecuciones locales de rendimiento detalladas usan `npm run test:performance` (`smoke`, 1 minuto). Ambos perfiles usan los mismos thresholds y sólo crean las dos reservas iniciales en una instancia recién iniciada.
 
 ## Métricas y thresholds
 
@@ -78,4 +81,5 @@ No ejecutar `stress`/`spike` contra producción, terceros o servicios compartido
 - Latencias observadas: listado p90 **1.95 ms**, p95 **2.20 ms**; disponibilidad p90 **1.65 ms**, p95 **1.91 ms**; flujo completo de reserva p90 **124.4 ms**, p95 **130.70 ms**.
 - Todos los thresholds del smoke pasaron en esta ejecución local. El flujo de reserva tiene sólo dos muestras: son evidencia funcional/smoke, no una estimación estadística de rendimiento bajo carga.
 - Evidencia numérica: `qa-deliverables/05-performance/smoke-summary.json`. La salida de k6 mostró checks y thresholds aprobados; no inferir resultados adicionales de este resumen. La ejecución duró aproximadamente 1 min con un máximo de 1 VU y completó 126 requests (2.09 req/s).
+- **CI smoke local — PASS**, `npm run test:performance:ci`, perfil `ci-smoke` de 15 s, 1 VU. Completó 36/36 requests sin fallos, 72/72 checks, 36/36 checks de negocio y 2/2 reservas; todos los thresholds pasaron. Flujo de reserva p90 **124.3 ms**, p95 **130.64 ms**. Esta ejecución local valida el perfil corto, no es evidencia de una ejecución remota de GitHub Actions.
 - Perfiles `load`, `stress`, `spike`: diseñados para loopback; **NOT RUN**.

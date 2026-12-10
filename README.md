@@ -121,4 +121,4 @@ La suite también define perfiles `load`, `stress` y `spike` de consultas read-o
 
 ## CI/CD
 
-GitHub Actions ejecuta jobs separados para instalación/validación, API, UI/E2E y smoke k6 en PRs hacia `main` y pushes a `main`. Tras superar todos los gates, el job final solicita el despliegue a Render sólo en pushes a `main`; requiere configurar el secret `RENDER_DEPLOY_HOOK`. El flujo, sus artefactos y las limitaciones de build/pruebas unitarias están documentados en [qa-deliverables/06-cicd/ci-pipeline.md](qa-deliverables/06-cicd/ci-pipeline.md).
+`npm run build` valida la sintaxis JavaScript del proyecto; no genera un bundle porque la app Node.js no requiere compilación. GitHub Actions ejecuta jobs separados para build, API, UI/E2E y smoke k6 en PRs hacia `main` y pushes a `main`. Tras superar todos los gates, el job final solicita el despliegue a Render sólo en pushes a `main`; requiere configurar el secret `RENDER_DEPLOY_HOOK`. El flujo, sus artefactos y la ausencia de pruebas unitarias están documentados en [qa-deliverables/06-cicd/ci-pipeline.md](qa-deliverables/06-cicd/ci-pipeline.md).

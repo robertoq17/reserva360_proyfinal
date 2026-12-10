@@ -33,11 +33,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Validate JavaScript syntax
-        run: |
-          find src qa-deliverables/02-integration qa-deliverables/03-contract qa-deliverables/04-ui-e2e \
-            -type f -name '*.js' -print0 |
-            xargs -0 -r -n1 node --check
+      - name: Build validation
+        run: npm run build
 
   api-tests:
     name: API integration and contract tests

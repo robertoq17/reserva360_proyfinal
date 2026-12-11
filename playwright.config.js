@@ -9,8 +9,8 @@ module.exports = defineConfig({
   timeout: 30000,
   reporter: "list",
   use: {
-    headless: true,
+    headless: false,
     screenshot: "only-on-failure",
-    trace: "retain-on-failure"
-  }
+    trace: "retain-on-failure",
+  },
 });
